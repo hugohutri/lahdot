@@ -68,8 +68,18 @@ const SHOW = 6;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// Avain QR-koodista: lahdot/#key=XXXX. Hash ei lähde palvelimelle;
+// se tallennetaan selaimeen ja poistetaan heti osoitteesta ja historiasta.
 let key = '';
-try { key = new URLSearchParams(location.search).get('key') || localStorage.getItem('dtkey') || ''; } catch {}
+try { key = localStorage.getItem('dtkey') || ''; } catch {}
+{
+  const fromUrl = new URLSearchParams(location.hash.slice(1)).get('key') || new URLSearchParams(location.search).get('key');
+  if (fromUrl) {
+    key = fromUrl.trim();
+    try { localStorage.setItem('dtkey', key); } catch {}
+    history.replaceState(null, '', location.pathname);
+  }
+}
 let data = {};          // el -> [{line, dest, platform, t (ms), rt}]
 let stopIds = {};       // el -> [gtfsId]
 
@@ -153,7 +163,11 @@ $('reset').addEventListener('click', () => { $('keybox').hidden = false; $('key'
 load();
 setInterval(load, 30000);
 setInterval(render, 5000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+// Pidä näyttö päällä (seinäpuhelin). Lukko vapautuu kun välilehti piiloutuu, joten pyydetään uudelleen.
+const wake = () => navigator.wakeLock?.request('screen').catch(() => {});
+wake();
+document.addEventListener('click', wake, { once: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); wake(); } });
 }
 </script>
 </body>
