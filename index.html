@@ -2,57 +2,77 @@
 <html lang="fi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lähdöt</title>
+<meta name="theme-color" content="#14161a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14161a;--card:#1e2127;--ink:#f3f4f6;--dim:#9aa1ab;--tram:#00b2a9;--metro:#ff6319}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;padding:20px 16px 40px}
-main{max-width:900px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
-#clock{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+main{max-width:960px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+#clock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#fs{background:none;border:1px solid #ffffff30;color:var(--dim);border-radius:10px;padding:8px 12px;font:600 14px "Inter Tight",sans-serif;min-height:44px;cursor:pointer}
+.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 section{background:var(--card);border-radius:16px;overflow:hidden}
-section h2{margin:0;padding:14px 18px;font-size:20px;font-weight:800;color:#111;display:flex;justify-content:space-between}
+section h2{margin:0;padding:12px 16px;font-size:22px;font-weight:800;color:#111}
 section.tram h2{background:var(--tram)}section.metro h2{background:var(--metro)}
-ul{list-style:none;margin:0;padding:6px 0}
-li{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid #ffffff10}
+ul{list-style:none;margin:0;padding:4px 0}
+li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #ffffff10}
 li:first-child{border-top:0}
-.line{font-weight:800;font-size:18px;text-align:center;border-radius:8px;padding:3px 0;color:#111}
+.line{font-weight:800;font-size:17px;text-align:center;border-radius:8px;padding:3px 0;color:#111}
 .tram .line{background:var(--tram)}.metro .line{background:var(--metro)}
-.dest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 .dest small{display:block;color:var(--dim);font-size:13px}
-.min{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.min{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .min span{font-size:15px;font-weight:600;color:var(--dim);margin-left:3px}
 .min.rt::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-left:6px;vertical-align:middle}
-li:first-child .min{font-size:34px}
-.msg{padding:18px;color:var(--dim)}
-#keybox{background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px}
+.main li:first-child .min{font-size:40px}
+.main li:first-child .dest{font-size:19px}
+/* toissijainen: metro länteen */
+.side{margin-top:14px}
+.side h2{font-size:16px;padding:8px 16px;background:#ff631966!important;color:var(--ink)!important}
+.side ul{display:flex;flex-wrap:wrap;padding:0}
+.side li{border:0;grid-template-columns:auto auto;gap:8px;padding:10px 16px}
+.side .line{display:none}
+.side .dest{font-size:14px;color:var(--dim)}.side .dest small{display:none}
+.side .min{font-size:20px}
+.msg{padding:16px;color:var(--dim);display:block!important}
+#keybox{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px}
 #keybox p{margin:0 0 10px;color:var(--dim)}
 #keybox a{color:var(--tram)}
 form{display:flex;gap:8px;flex-wrap:wrap}
 input{flex:1 1 240px;font:16px "Inter Tight",sans-serif;padding:12px;border-radius:10px;border:1px solid #ffffff30;background:#0e1013;color:var(--ink)}
-button{font:600 16px "Inter Tight",sans-serif;padding:12px 18px;border-radius:10px;border:0;background:var(--tram);color:#111;cursor:pointer;min-height:44px}
-footer{margin-top:16px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-footer button{background:none;color:var(--dim);padding:0;min-height:0;font-size:13px;text-decoration:underline}
+form button{font:600 16px "Inter Tight",sans-serif;padding:12px 18px;border-radius:10px;border:0;background:var(--tram);color:#111;cursor:pointer;min-height:44px}
+footer{margin-top:14px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer button{background:none;border:0;color:var(--dim);padding:0;font-size:13px;text-decoration:underline;cursor:pointer}
+:fullscreen #fs,.standalone #fs{display:none}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Seuraavat lähdöt</h1><div id="clock"></div></header>
+<header><div id="clock"></div><button id="fs" type="button">Koko näyttö</button></header>
 
 <div id="keybox" hidden>
-  <p>Tarvitaan Digitransitin ilmainen API-avain (rekisteröidy: <a href="https://portal-api.digitransit.fi/" target="_blank" rel="noopener">portal-api.digitransit.fi</a>). Avain tallentuu vain tähän selaimeen.</p>
+  <p>Tarvitaan Digitransitin ilmainen API-avain (<a href="https://portal-api.digitransit.fi/" target="_blank" rel="noopener">portal-api.digitransit.fi</a>). Avain tallentuu vain tähän selaimeen.</p>
   <form id="keyform"><input id="key" placeholder="digitransit-subscription-key" autocomplete="off"><button>Tallenna</button></form>
 </div>
 
-<div class="grid">
-  <section class="tram"><h2><span>Maari</span><span>Pikaratikka 15</span></h2><ul id="tram"><li class="msg">Ladataan…</li></ul></section>
-  <section class="metro"><h2><span>Aalto-yliopisto</span><span>Metro</span></h2><ul id="metro"><li class="msg">Ladataan…</li></ul></section>
+<div class="main">
+  <section class="tram"><h2>Ratikka metrolle</h2><ul id="tram"><li class="msg">Ladataan…</li></ul></section>
+  <section class="metro"><h2>Metro itään</h2><ul id="east"><li class="msg">Ladataan…</li></ul></section>
 </div>
+<section class="metro side"><h2>Metro länteen</h2><ul id="west"><li class="msg">Ladataan…</li></ul></section>
 
 <footer><span id="status"></span><button id="reset" type="button">Vaihda API-avain</button></footer>
 </main>
@@ -60,15 +80,22 @@ footer button{background:none;color:var(--dim);padding:0;min-height:0;font-size:
 <script>
 {
 const API = 'https://api.digitransit.fi/routing/v2/hsl/gtfs/v1';
-const BOARDS = [
-  { el: 'tram',  name: 'Maari',           mode: 'TRAM',   route: r => r === '15' },
-  { el: 'metro', name: 'Aalto-yliopisto', mode: 'SUBWAY', route: () => true },
+// Pysäkit haetaan nimellä; osiot erotellaan määränpään mukaan.
+const STOPS = [
+  { name: 'Maari',           mode: 'TRAM' },
+  { name: 'Aalto-yliopisto', mode: 'SUBWAY' },
 ];
-const SHOW = 6;
+const WEST = /Matinkylä|Kivenlahti|Espoonlahti|Tapiola|Finnoo|Kaitaa|Soukka|Sammalvuori|Niittykumpu|Urheilupuisto/i;
+const BOARDS = [
+  { el: 'tram', show: 5, pick: x => x.mode === 'TRAM' && x.line === '15' && /Keilaniemi/i.test(x.dest) },
+  { el: 'east', show: 5, pick: x => x.mode === 'SUBWAY' && !WEST.test(x.dest) },
+  { el: 'west', show: 4, pick: x => x.mode === 'SUBWAY' && WEST.test(x.dest) },
+];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = t => new Date(t).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
 
-// Avain QR-koodista: lahdot/#key=XXXX. Hash ei lähde palvelimelle;
+// Avain QR-koodista: /lahdot/#key=XXXX. Hash ei lähde palvelimelle;
 // se tallennetaan selaimeen ja poistetaan heti osoitteesta ja historiasta.
 let key = '';
 try { key = localStorage.getItem('dtkey') || ''; } catch {}
@@ -80,8 +107,9 @@ try { key = localStorage.getItem('dtkey') || ''; } catch {}
     history.replaceState(null, '', location.pathname);
   }
 }
-let data = {};          // el -> [{line, dest, platform, t (ms), rt}]
-let stopIds = {};       // el -> [gtfsId]
+
+let deps = null;     // [{mode, line, dest, platform, t, rt}]
+let stopIds = null;  // [{id, mode}]
 
 async function gql(query) {
   const r = await fetch(API, {
@@ -96,56 +124,51 @@ async function gql(query) {
   return j.data;
 }
 
-async function findStops(b) {
-  const d = await gql(`{stops(name:${JSON.stringify(b.name)}){gtfsId name vehicleMode}}`);
-  const byMode = d.stops.filter(s => s.vehicleMode === b.mode);
-  const exact = byMode.filter(s => s.name === b.name);
-  return (exact.length ? exact : byMode).map(s => s.gtfsId);
+async function findStops() {
+  const out = [];
+  for (const s of STOPS) {
+    const d = await gql(`{stops(name:${JSON.stringify(s.name)}){gtfsId name vehicleMode}}`);
+    const byMode = d.stops.filter(x => x.vehicleMode === s.mode);
+    const exact = byMode.filter(x => x.name === s.name);
+    for (const x of (exact.length ? exact : byMode)) out.push({ id: x.gtfsId, mode: s.mode });
+  }
+  return out;
 }
 
 async function load() {
   if (!key) { $('keybox').hidden = false; return; }
   $('keybox').hidden = true;
   try {
-    for (const b of BOARDS) if (!stopIds[b.el]) stopIds[b.el] = await findStops(b);
-    const ids = BOARDS.flatMap(b => stopIds[b.el]);
-    const q = `{stops(ids:${JSON.stringify(ids)}){gtfsId platformCode
-      stoptimesWithoutPatterns(numberOfDepartures:12,omitNonPickups:true){
-        serviceDay realtimeDeparture realtime headsign trip{route{shortName}}}}}`;
-    const d = await gql(q);
-    for (const b of BOARDS) {
-      const mine = d.stops.filter(s => stopIds[b.el].includes(s.gtfsId));
-      data[b.el] = mine.flatMap(s => s.stoptimesWithoutPatterns.map(st => ({
-        line: st.trip.route.shortName,
-        dest: st.headsign,
-        platform: s.platformCode,
-        t: (st.serviceDay + st.realtimeDeparture) * 1000,
-        rt: st.realtime,
-      }))).filter(x => b.route(x.line)).sort((a, z) => a.t - z.t);
-      if (!stopIds[b.el].length) data[b.el] = null;
-    }
-    $('status').textContent = 'Päivitetty ' + new Date().toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · vihreä piste = reaaliaika';
+    if (!stopIds) stopIds = await findStops();
+    const d = await gql(`{stops(ids:${JSON.stringify(stopIds.map(s => s.id))}){gtfsId platformCode
+      stoptimesWithoutPatterns(numberOfDepartures:16,omitNonPickups:true){
+        serviceDay realtimeDeparture realtime headsign trip{route{shortName}}}}}`);
+    deps = d.stops.flatMap(s => {
+      const mode = stopIds.find(x => x.id === s.gtfsId)?.mode;
+      return s.stoptimesWithoutPatterns.map(st => ({
+        mode, line: st.trip.route.shortName, dest: st.headsign, platform: s.platformCode,
+        t: (st.serviceDay + st.realtimeDeparture) * 1000, rt: st.realtime,
+      }));
+    }).sort((a, z) => a.t - z.t);
+    $('status').textContent = 'Päivitetty ' + new Date().toLocaleTimeString('fi-FI') + ' · vihreä piste = reaaliaika';
   } catch (e) {
     $('status').textContent = 'Virhe: ' + e.message;
-    if (e.auth) { $('keybox').hidden = false; }
+    if (e.auth) { $('keybox').hidden = false; stopIds = null; }
   }
   render();
 }
 
 function render() {
   const now = Date.now();
-  $('clock').textContent = new Date().toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+  $('clock').textContent = hm(now);
+  if (!deps) return;
   for (const b of BOARDS) {
-    const list = data[b.el];
-    if (list === undefined) continue;
-    if (list === null) { $(b.el).innerHTML = '<li class="msg">Pysäkkiä ei löytynyt.</li>'; continue; }
-    const rows = list.filter(x => x.t > now - 30000).slice(0, SHOW);
+    const rows = deps.filter(x => x.t > now - 30000 && b.pick(x)).slice(0, b.show);
     $(b.el).innerHTML = rows.length ? rows.map(x => {
       const m = Math.floor((x.t - now) / 60000);
-      const hhmm = new Date(x.t).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
-      const when = m <= 0 ? 'Nyt' : m < 60 ? `${m}<span>min</span>` : esc(hhmm);
+      const when = m <= 0 ? 'Nyt' : m < 60 ? `${m}<span>min</span>` : esc(hm(x.t));
       return `<li><div class="line">${esc(x.line)}</div>
-        <div class="dest">${esc(x.dest)}<small>${esc(hhmm)}${x.platform ? ' · laituri ' + esc(x.platform) : ''}</small></div>
+        <div class="dest">${esc(x.dest)}<small>${esc(hm(x.t))}${x.platform ? ' · laituri ' + esc(x.platform) : ''}</small></div>
         <div class="min${x.rt ? ' rt' : ''}">${when}</div></li>`;
     }).join('') : '<li class="msg">Ei lähtöjä lähiaikoina.</li>';
   }
@@ -155,19 +178,26 @@ $('keyform').addEventListener('submit', e => {
   e.preventDefault();
   key = $('key').value.trim();
   try { localStorage.setItem('dtkey', key); } catch {}
-  stopIds = {};
+  stopIds = null;
   load();
 });
 $('reset').addEventListener('click', () => { $('keybox').hidden = false; $('key').focus(); });
 
+// Koko näyttö: asennettuna (PWA) palkit ovat jo piilossa; selaimessa nappi.
+if (matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) document.body.classList.add('standalone');
+$('fs').addEventListener('click', () => document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}));
+
+// Pidä näyttö päällä (seinäpuhelin).
+const wake = () => navigator.wakeLock?.request('screen').catch(() => {});
+wake();
+document.addEventListener('click', wake);
+
 load();
 setInterval(load, 30000);
 setInterval(render, 5000);
-// Pidä näyttö päällä (seinäpuhelin). Lukko vapautuu kun välilehti piiloutuu, joten pyydetään uudelleen.
-const wake = () => navigator.wakeLock?.request('screen').catch(() => {});
-wake();
-document.addEventListener('click', wake, { once: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); wake(); } });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
