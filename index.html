@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lähdöt</title>
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#101114">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,191 +12,440 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#14161a;--card:#1e2127;--ink:#f3f4f6;--dim:#9aa1ab;--tram:#00b2a9;--metro:#ff6319}
+:root{color-scheme:dark;--bg:#101114;--ink:#f3f4f6;--dim:#9aa1ab;--tram:#00b2a9;--run:#ff2d55;--go:#ffc400}
 *{box-sizing:border-box;min-width:0}
-html,body{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;
-  padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-main{max-width:960px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-#clock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-#fs{background:none;border:1px solid #ffffff30;color:var(--dim);border-radius:10px;padding:8px 12px;font:600 14px "Inter Tight",sans-serif;min-height:44px;cursor:pointer}
-.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
-section{background:var(--card);border-radius:16px;overflow:hidden}
-section h2{margin:0;padding:12px 16px;font-size:22px;font-weight:800;color:#111}
-section.tram h2{background:var(--tram)}section.metro h2{background:var(--metro)}
-ul{list-style:none;margin:0;padding:4px 0}
-li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #ffffff10}
-li:first-child{border-top:0}
-.line{font-weight:800;font-size:17px;text-align:center;border-radius:8px;padding:3px 0;color:#111}
-.tram .line{background:var(--tram)}.metro .line{background:var(--metro)}
-.dest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
-.dest small{display:block;color:var(--dim);font-size:13px}
-.min{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.min span{font-size:15px;font-weight:600;color:var(--dim);margin-left:3px}
-.min.rt::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-left:6px;vertical-align:middle}
-.main li:first-child .min{font-size:40px}
-.main li:first-child .dest{font-size:19px}
-/* toissijainen: metro länteen */
-.side{margin-top:14px}
-.side h2{font-size:16px;padding:8px 16px;background:#ff631966!important;color:var(--ink)!important}
-.side ul{display:flex;flex-wrap:wrap;padding:0}
-.side li{border:0;grid-template-columns:auto auto;gap:8px;padding:10px 16px}
-.side .line{display:none}
-.side .dest{font-size:14px;color:var(--dim)}.side .dest small{display:none}
-.side .min{font-size:20px}
-.msg{padding:16px;color:var(--dim);display:block!important}
-#keybox{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px}
-#keybox p{margin:0 0 10px;color:var(--dim)}
-#keybox a{color:var(--tram)}
-form{display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1 1 240px;font:16px "Inter Tight",sans-serif;padding:12px;border-radius:10px;border:1px solid #ffffff30;background:#0e1013;color:var(--ink)}
-form button{font:600 16px "Inter Tight",sans-serif;padding:12px 18px;border-radius:10px;border:0;background:var(--tram);color:#111;cursor:pointer;min-height:44px}
-footer{margin-top:14px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-footer button{background:none;border:0;color:var(--dim);padding:0;font-size:13px;text-decoration:underline;cursor:pointer}
-:fullscreen #fs,.standalone #fs{display:none}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+.stage{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;container-type:size;font-variant-numeric:tabular-nums}
+.view{position:absolute;inset:0;overflow:hidden;display:none}
+.view.on{display:block}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.run{background:var(--run);color:#fff}.go{background:var(--go);color:#111}.calm{background:var(--tram);color:#06201f}
+
+/* Infolaatikko (kiskot, katu) */
+.info{position:absolute;left:4cqw;right:4cqw;top:4cqw;border-radius:5cqw;padding:4.5cqw 5cqw;background:#0b0d12ee;color:#fff;z-index:2}
+.info .t{font-size:4.4cqw;font-weight:700;color:#bfc5ce}
+.info .t b{color:var(--tram)}
+.info .dep{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;margin-top:1cqw}
+.info .dep b{font-size:16cqw;font-weight:900;line-height:1}
+.info .dep span{font-size:4.6cqw;font-weight:700;color:#bfc5ce;text-align:right}
+.info .lv{margin-top:3.5cqw;border-radius:3cqw;padding:2.6cqw 3.5cqw;font-size:4.8cqw;font-weight:800;display:flex;justify-content:space-between;gap:2cqw}
+
+/* Rata */
+.band{position:absolute;top:0;left:0;right:0;height:52cqw;padding:6cqw 6cqw 0;transition:background .6s;z-index:1}
+.band .k{font-size:4.6cqw;font-weight:800;opacity:.85}
+.band .row{display:flex;align-items:baseline;justify-content:space-between;gap:2cqw}
+.band .big{font-size:19cqw;font-weight:900;line-height:1}
+.band .clk{font-size:5.4cqw;font-weight:800;text-align:right}
+.band .sub{font-size:4.4cqw;font-weight:700;margin-top:2cqw;border-top:.4cqw solid currentColor;padding-top:2cqw;opacity:.9}
+.rail{position:absolute;inset:52cqw 0 14cqw;background:#0d0f12}
+.rail .scale{position:absolute;left:0;top:6cqw;bottom:4cqw;width:16cqw}
+.rail .scale div{position:absolute;right:2cqw;transform:translateY(50%);font-size:3.4cqw;color:#ffffff60}
+.rail .lane{position:absolute;left:16cqw;right:4cqw;top:6cqw;bottom:4cqw}
+.rail .lane::before{content:"";position:absolute;left:35%;top:0;bottom:0;width:1.4cqw;transform:translateX(-50%);background:repeating-linear-gradient(#ffffff25 0 3cqw,transparent 3cqw 5cqw)}
+.rail .walkz{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(-45deg,#ff2d5522 0 2cqw,transparent 2cqw 4cqw);border-top:.6cqw dashed var(--run)}
+.rail .walkz span{position:absolute;right:0;top:1cqw;font-size:3.4cqw;color:var(--run);font-weight:700}
+.veh{position:absolute;left:35%;transform:translate(-50%,50%);transition:opacity .5s;display:flex;align-items:center;gap:3cqw}
+.veh b{width:15cqw;height:20cqw;border-radius:5cqw 5cqw 2cqw 2cqw;background:var(--tram);color:#111;font-size:5.4cqw;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.veh i{font-style:normal;font-size:4.4cqw;font-weight:800;white-space:nowrap;line-height:1.15}
+.veh i small{display:block;font-size:3.4cqw;font-weight:600;color:var(--dim)}
+.stopbar{position:absolute;left:0;right:0;bottom:0;height:14cqw;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:5.4cqw}
+
+/* Aikajana */
+.tl{position:absolute;inset:0;background:#f4f1ea;color:#15171a;padding:9cqw 6cqw 7cqw;display:flex;flex-direction:column}
+.tl .k{font-size:5cqw;font-weight:800;color:#555}
+.tl .big{font-size:30cqw;font-weight:900;line-height:.95;letter-spacing:-.02em}
+.tl .clk{display:inline-block;align-self:flex-start;font-size:5cqw;font-weight:800;border-radius:2.5cqw;padding:1.5cqw 3cqw;margin-top:2cqw}
+.tl .trm{font-size:4.6cqw;font-weight:700;color:#333;margin:4cqw 0 6cqw;border-top:.4cqw solid #15171a22;padding-top:3cqw}
+.tl .trm b{color:#0a7f79}
+.tl .axis{position:relative;flex:1;border-left:1cqw solid #15171a;margin-left:14cqw;margin-bottom:4cqw}
+.tl .no{position:absolute;top:0;left:-1cqw;right:0;background:repeating-linear-gradient(-45deg,#ff2d5530 0 2cqw,transparent 2cqw 4cqw);border-top:.6cqw solid #ff2d55;font-size:3.4cqw;color:#c0143a;padding:.5cqw 3cqw;font-weight:700;overflow:hidden}
+.tl .dp{position:absolute;left:-1cqw;right:0;transform:translateY(-50%);display:flex;align-items:center;gap:3cqw}
+.tl .dp i{width:5cqw;height:5cqw;border-radius:50%;background:#15171a;margin-left:-2.5cqw;flex:none}
+.tl .dp b{font-size:5cqw}.tl .dp em{font-style:normal;font-size:3.8cqw;color:#666}
+.tl .dp.ok i{background:var(--tram);width:7cqw;height:7cqw;margin-left:-3.5cqw;box-shadow:0 0 0 1.5cqw #00b2a940}
+.tl .dp.miss{opacity:.3}
+.tl .tk{position:absolute;left:-13cqw;width:10cqw;text-align:right;font-size:3.2cqw;color:#888;transform:translateY(-50%)}
+
+/* Kortti */
+.card{position:absolute;inset:0;background:#111;padding:9cqw 6cqw 7cqw;display:flex;flex-direction:column}
+.card .k{font-size:5cqw;font-weight:800;color:var(--dim)}
+.card .big{font-size:30cqw;font-weight:900;line-height:.95;letter-spacing:-.02em;transition:color .5s}
+.card .clk{font-size:5.4cqw;font-weight:800}
+.card .strip{position:relative;height:32cqw;margin:8cqw 0 4cqw}
+.card .strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.2cqw;background:repeating-linear-gradient(90deg,#ffffff30 0 3cqw,transparent 3cqw 5cqw)}
+.card .wz{position:absolute;right:0;top:12%;bottom:12%;background:repeating-linear-gradient(-45deg,#ff2d5533 0 2cqw,transparent 2cqw 4cqw);border-left:.6cqw dashed var(--run)}
+.card .wz span{position:absolute;right:1cqw;bottom:-6cqw;font-size:3.4cqw;color:var(--run);font-weight:700;white-space:nowrap}
+.card .stop{position:absolute;right:-1cqw;top:0;bottom:0;border-right:1.2cqw solid #fff}
+.card .stop span{position:absolute;right:2cqw;top:-6cqw;font-size:3.6cqw;font-weight:800;white-space:nowrap}
+.card .tv{position:absolute;top:50%;transform:translate(-100%,-50%);background:var(--tram);color:#111;font-weight:900;font-size:4.6cqw;border-radius:2cqw 6cqw 6cqw 2cqw;padding:2.5cqw 4cqw;white-space:nowrap}
+.card .tv.miss{opacity:.35}
+.card .scl{display:flex;justify-content:space-between;font-size:3.2cqw;color:#ffffff60;margin-top:2cqw}
+.card .trm{font-size:4.6cqw;font-weight:700;color:#cfd4da;margin-top:5cqw;border-top:.4cqw solid #ffffff20;padding-top:3cqw}
+.card .trm b{color:var(--tram)}
+.card ul{list-style:none;margin:auto 0 0;padding:0;font-size:4.4cqw;color:var(--dim)}
+.card li{display:flex;justify-content:space-between;padding:1.6cqw 0;border-top:.3cqw solid #ffffff15}
+.card li b{color:#fff}
+
+/* Tyhjä tila (ei lähtöjä / ei dataa) */
+#empty{position:absolute;inset:0;background:#101114;display:none;flex-direction:column;justify-content:center;padding:10cqw;z-index:5}
+#empty.on{display:flex}
+#empty b{font-size:9cqw;line-height:1.1}
+#empty p{color:var(--dim);font-size:4.6cqw}
+
+/* Valikkonappi: näkyy vain kosketuksen jälkeen */
+#menubtn{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;width:56px;height:56px;border-radius:50%;border:0;background:#000c;color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 18px #0008}
+#menubtn.show{opacity:1;pointer-events:auto}
+#menubtn svg{width:26px;height:26px}
+#menubtn i{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#3ddc84;border:2px solid #000}
+#menubtn i.bad{background:var(--run)}
+
+/* Valikkopaneeli */
+#sheet{position:fixed;inset:0;z-index:30;background:#000a;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.panel{width:100%;max-width:520px;background:#1a1c21;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92%;overflow:auto;user-select:text}
+.panel h2{margin:0 0 10px;font-size:18px}
+.views{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:18px}
+.views button{min-height:52px;border-radius:12px;border:2px solid #ffffff20;background:#24272d;color:#fff;font:700 15px "Inter Tight",sans-serif;cursor:pointer;text-align:left;padding:8px 12px}
+.views button small{display:block;font-weight:500;color:var(--dim);font-size:12px}
+.views button.on{border-color:var(--tram);background:#0e3533}
+details{border-top:1px solid #ffffff18;padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--dim)}
+label{display:block;font-size:14px;color:var(--dim);margin:12px 0 4px}
+input{width:100%;font:16px "Inter Tight",sans-serif;padding:12px;border-radius:10px;border:1px solid #ffffff30;background:#0e1013;color:var(--ink)}
+.hint{font-size:13px;color:var(--dim);margin:4px 0 0}
+.err{color:var(--run)}
+.row2{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.row2 button{flex:1;min-height:48px;border-radius:12px;border:0;font:700 16px "Inter Tight",sans-serif;cursor:pointer}
+.primary{background:var(--tram);color:#111}.secondary{background:#2c2f36;color:#fff}
+.status{font-size:13px;color:var(--dim);margin-top:14px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<header><div id="clock"></div><button id="fs" type="button">Koko näyttö</button></header>
-
-<div id="keybox" hidden>
-  <p>Tarvitaan Digitransitin ilmainen API-avain (<a href="https://portal-api.digitransit.fi/" target="_blank" rel="noopener">portal-api.digitransit.fi</a>). Avain tallentuu vain tähän selaimeen.</p>
-  <form id="keyform"><input id="key" placeholder="digitransit-subscription-key" autocomplete="off"><button>Tallenna</button></form>
+<div class="stage" id="stage">
+  <div class="view" id="v-rata"></div>
+  <div class="view" id="v-kiskot"><canvas></canvas></div>
+  <div class="view" id="v-katu"><canvas></canvas></div>
+  <div class="view" id="v-aikajana"></div>
+  <div class="view" id="v-kortti"></div>
+  <div id="empty"><b id="emptyT">Ladataan lähtöjä…</b><p id="emptyP"></p></div>
 </div>
 
-<div class="main">
-  <section class="tram"><h2>Ratikka metrolle</h2><ul id="tram"><li class="msg">Ladataan…</li></ul></section>
-  <section class="metro"><h2>Metro itään</h2><ul id="east"><li class="msg">Ladataan…</li></ul></section>
-</div>
-<section class="metro side"><h2>Metro länteen</h2><ul id="west"><li class="msg">Ladataan…</li></ul></section>
+<button id="menubtn" type="button" aria-label="Valikko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="dot"></i></button>
 
-<footer><span id="status"></span><button id="reset" type="button">Vaihda API-avain</button></footer>
-</main>
+<div id="sheet">
+  <div class="panel" role="dialog" aria-label="Asetukset">
+    <h2>Näkymä</h2>
+    <div class="views" id="views"></div>
+    <details id="cfg">
+      <summary>Asetukset</summary>
+      <label for="walk">Kävelyaika ovelta Maarin pysäkille (minuuttia)</label>
+      <input id="walk" inputmode="decimal" autocomplete="off" placeholder="esim. 3,5">
+      <p class="hint" id="walkHint">Desimaalit käyvät, esim. 2,7. "Lähde ovelta" lasketaan tällä.</p>
+      <label for="key">Digitransit API-avain</label>
+      <input id="key" autocomplete="off" spellcheck="false" placeholder="Jätä tyhjäksi, jos et vaihda">
+      <p class="hint">Avain on tallessa vain tällä laitteella.</p>
+      <div class="row2"><button class="primary" id="save" type="button">Tallenna</button><button class="secondary" id="fs" type="button">Koko näyttö</button></div>
+    </details>
+    <div class="row2"><button class="secondary" id="close" type="button">Sulje</button></div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
 
 <script>
 {
 const API = 'https://api.digitransit.fi/routing/v2/hsl/gtfs/v1';
-// Pysäkit haetaan nimellä; osiot erotellaan määränpään mukaan.
-const STOPS = [
-  { name: 'Maari',           mode: 'TRAM' },
-  { name: 'Aalto-yliopisto', mode: 'SUBWAY' },
-];
-const WEST = /Matinkylä|Kivenlahti|Espoonlahti|Tapiola|Finnoo|Kaitaa|Soukka|Sammalvuori|Niittykumpu|Urheilupuisto/i;
-const BOARDS = [
-  { el: 'tram', show: 5, pick: x => x.mode === 'TRAM' && x.line === '15' && /Keilaniemi/i.test(x.dest) },
-  { el: 'east', show: 5, pick: x => x.mode === 'SUBWAY' && !WEST.test(x.dest) },
-  { el: 'west', show: 4, pick: x => x.mode === 'SUBWAY' && WEST.test(x.dest) },
+const STOP_NAME = 'Maari', ROUTE = '15', HEAD = /Keilaniemi/i;
+const VIEWS = [
+  { id: 'rata', name: 'Rata', desc: 'tuomio + rata' },
+  { id: 'kiskot', name: 'Kiskot', desc: 'perspektiivi' },
+  { id: 'katu', name: 'Katu', desc: 'pikselikatu' },
+  { id: 'aikajana', name: 'Aikajana', desc: 'lähde viimeistään' },
+  { id: 'kortti', name: 'Kortti', desc: 'laskuri + kisko' },
 ];
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hm = t => new Date(t).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+const C = { tram: '#00b2a9', run: '#ff2d55', go: '#ffc400' };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-// Avain QR-koodista: /lahdot/#key=XXXX. Hash ei lähde palvelimelle;
-// se tallennetaan selaimeen ja poistetaan heti osoitteesta ja historiasta.
-let key = '';
-try { key = localStorage.getItem('dtkey') || ''; } catch {}
-{
+/* ---------- Asetukset ---------- */
+let key = store.get('dtkey') || '';
+{ // Avain QR-koodista (#key=...): tallennetaan ja poistetaan osoitteesta ja historiasta
   const fromUrl = new URLSearchParams(location.hash.slice(1)).get('key') || new URLSearchParams(location.search).get('key');
-  if (fromUrl) {
-    key = fromUrl.trim();
-    try { localStorage.setItem('dtkey', key); } catch {}
-    history.replaceState(null, '', location.pathname);
-  }
+  if (fromUrl) { key = fromUrl.trim(); store.set('dtkey', key); history.replaceState(null, '', location.pathname); }
 }
+let WALK = parseFloat(store.get('walkMin')) || 3;
+let view = VIEWS.some(v => v.id === store.get('view')) ? store.get('view') : 'kortti';
+const fmtWalk = m => m.toLocaleString('fi-FI', { maximumFractionDigits: 2 });
 
-let deps = null;     // [{mode, line, dest, platform, t, rt}]
-let stopIds = null;  // [{id, mode}]
-
+/* ---------- Data ---------- */
+let DEPS = [];          // [{t: ms, rt: bool}]
+let stopIds = null, lastOk = 0, lastErr = '';
 async function gql(query) {
-  const r = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'digitransit-subscription-key': key },
-    body: JSON.stringify({ query }),
-  });
-  if (r.status === 401 || r.status === 403) throw Object.assign(new Error('Virheellinen API-avain'), { auth: true });
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'digitransit-subscription-key': key }, body: JSON.stringify({ query }) });
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error('API-avain ei kelpaa'), { auth: true });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (j.errors) throw new Error(j.errors[0].message);
   return j.data;
 }
-
-async function findStops() {
-  const out = [];
-  for (const s of STOPS) {
-    const d = await gql(`{stops(name:${JSON.stringify(s.name)}){gtfsId name vehicleMode}}`);
-    const byMode = d.stops.filter(x => x.vehicleMode === s.mode);
-    const exact = byMode.filter(x => x.name === s.name);
-    for (const x of (exact.length ? exact : byMode)) out.push({ id: x.gtfsId, mode: s.mode });
-  }
-  return out;
-}
-
 async function load() {
-  if (!key) { $('keybox').hidden = false; return; }
-  $('keybox').hidden = true;
+  if (!key) { lastErr = 'API-avain puuttuu'; openSheet(true); return; }
   try {
-    if (!stopIds) stopIds = await findStops();
-    const d = await gql(`{stops(ids:${JSON.stringify(stopIds.map(s => s.id))}){gtfsId platformCode
-      stoptimesWithoutPatterns(numberOfDepartures:16,omitNonPickups:true){
-        serviceDay realtimeDeparture realtime headsign trip{route{shortName}}}}}`);
-    deps = d.stops.flatMap(s => {
-      const mode = stopIds.find(x => x.id === s.gtfsId)?.mode;
-      return s.stoptimesWithoutPatterns.map(st => ({
-        mode, line: st.trip.route.shortName, dest: st.headsign, platform: s.platformCode,
-        t: (st.serviceDay + st.realtimeDeparture) * 1000, rt: st.realtime,
-      }));
-    }).sort((a, z) => a.t - z.t);
-    $('status').textContent = 'Päivitetty ' + new Date().toLocaleTimeString('fi-FI') + ' · vihreä piste = reaaliaika';
+    if (!stopIds) {
+      const d = await gql(`{stops(name:${JSON.stringify(STOP_NAME)}){gtfsId name vehicleMode}}`);
+      stopIds = d.stops.filter(s => s.vehicleMode === 'TRAM' && s.name === STOP_NAME).map(s => s.gtfsId);
+      if (!stopIds.length) throw new Error('Maarin ratikkapysäkkiä ei löytynyt');
+    }
+    const d = await gql(`{stops(ids:${JSON.stringify(stopIds)}){stoptimesWithoutPatterns(numberOfDepartures:20,omitNonPickups:true){
+      serviceDay realtimeDeparture realtime headsign trip{route{shortName}}}}}`);
+    DEPS = d.stops.flatMap(s => s.stoptimesWithoutPatterns)
+      .filter(st => st.trip.route.shortName === ROUTE && HEAD.test(st.headsign || ''))
+      .map(st => ({ t: (st.serviceDay + st.realtimeDeparture) * 1000, rt: st.realtime }))
+      .sort((a, b) => a.t - b.t);
+    lastOk = Date.now(); lastErr = '';
   } catch (e) {
-    $('status').textContent = 'Virhe: ' + e.message;
-    if (e.auth) { $('keybox').hidden = false; stopIds = null; }
+    lastErr = e.message;
+    if (e.auth) { stopIds = null; openSheet(true); }
   }
-  render();
+  $('dot').classList.toggle('bad', !!lastErr);
 }
 
-function render() {
-  const now = Date.now();
-  $('clock').textContent = hm(now);
-  if (!deps) return;
-  for (const b of BOARDS) {
-    const rows = deps.filter(x => x.t > now - 30000 && b.pick(x)).slice(0, b.show);
-    $(b.el).innerHTML = rows.length ? rows.map(x => {
-      const m = Math.floor((x.t - now) / 60000);
-      const when = m <= 0 ? 'Nyt' : m < 60 ? `${m}<span>min</span>` : esc(hm(x.t));
-      return `<li><div class="line">${esc(x.line)}</div>
-        <div class="dest">${esc(x.dest)}<small>${esc(hm(x.t))}${x.platform ? ' · laituri ' + esc(x.platform) : ''}</small></div>
-        <div class="min${x.rt ? ' rt' : ''}">${when}</div></li>`;
-    }).join('') : '<li class="msg">Ei lähtöjä lähiaikoina.</li>';
-  }
+/* ---------- Apurit ---------- */
+const hm = t => new Date(t).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const trams = (now, n = 6) => DEPS.filter(d => d.t > now - 1000).slice(0, n).map(d => ({ t: d.t, rt: d.rt, dep: (d.t - now) / 1000, leave: d.t - WALK * 60000, li: (d.t - WALK * 60000 - now) / 1000 }));
+const ok = d => d.li > -20;
+const state = d => d.li < 0 ? ['run', 'Juokse!'] : d.li < 120 ? ['go', 'Lähde nyt'] : ['calm', 'Ehdit hyvin'];
+const first = now => trams(now, 8).find(ok);
+const canv = el => {
+  const c = el.querySelector('canvas'), x = c.getContext('2d');
+  const fit = () => { const r = devicePixelRatio || 1; c.width = c.clientWidth * r; c.height = c.clientHeight * r; };
+  const ro = new ResizeObserver(fit); ro.observe(c); fit();
+  return { c, x };
+};
+const infoBox = el => {
+  el.querySelector('.info')?.remove();
+  const box = document.createElement('div'); box.className = 'info';
+  box.innerHTML = '<div class="t">Ratikka <b>15</b> → Keilaniemi (metro)</div><div class="dep"><b></b><span></span></div><div class="lv"><span></span><span></span></div>';
+  el.append(box);
+  return (now, d) => {
+    const [cls, word] = state(d), lv = box.querySelector('.lv');
+    box.querySelector('.dep b').textContent = fmt(d.dep);
+    box.querySelector('.dep span').textContent = 'lähtöön · klo ' + hm(d.t);
+    lv.className = 'lv ' + cls;
+    lv.children[0].textContent = d.li > 0 ? 'Lähde ovelta ' + fmt(d.li) : word + ' Kävely ' + fmtWalk(WALK) + ' min';
+    lv.children[1].textContent = d.li > 0 ? 'klo ' + hm(d.leave) : '';
+  };
+};
+
+/* ---------- Näkymät: build() palauttaa päivitysfunktion (now, d) ---------- */
+const BUILD = {
+  rata(el) {
+    const SPAN = Math.max(12, Math.ceil(WALK * 2.5));
+    el.innerHTML = `<div class="band"><div class="k"></div><div class="row"><div class="big"></div><div class="clk"></div></div><div class="sub"></div></div>
+      <div class="rail"><div class="scale">${[0, .25, .5, .75, 1].map(f => `<div style="bottom:${f * 100}%">${f ? Math.round(SPAN * f) + ' min' : 'nyt'}</div>`).join('')}</div>
+      <div class="lane"><div class="walkz" style="height:${WALK / SPAN * 100}%"><span>et ehdi kävellen</span></div></div></div>
+      <div class="stopbar">Maari · ratikka 15 → Keilaniemi</div>`;
+    const lane = el.querySelector('.lane'), b = el.querySelector('.band');
+    return (now, d) => {
+      const [cls, word] = state(d);
+      b.className = 'band ' + cls;
+      b.querySelector('.k').textContent = d.li > 0 ? 'Lähde ovelta' : 'Lähtöhetki meni jo';
+      b.querySelector('.big').textContent = d.li > 0 ? fmt(d.li) : word;
+      b.querySelector('.clk').innerHTML = d.li > 0 ? 'klo<br>' + hm(d.leave) : '';
+      b.querySelector('.sub').textContent = `Ratikka 15 lähtee klo ${hm(d.t)}, ${fmt(d.dep)} päästä`;
+      const list = trams(now, 6).filter(x => x.dep / 60 <= SPAN), els = [...lane.querySelectorAll('.veh')];
+      list.forEach((x, i) => {
+        let v = els[i];
+        if (!v) { v = document.createElement('div'); v.className = 'veh'; v.innerHTML = '<b>15</b><i></i>'; lane.append(v); }
+        v.style.bottom = (x.dep / 60 / SPAN * 100) + '%';
+        v.lastChild.innerHTML = `${fmt(x.dep)}<small>${ok(x) ? 'lähde ' + hm(x.leave) : 'et ehdi'}</small>`;
+        v.style.opacity = ok(x) ? 1 : .35;
+      });
+      els.slice(list.length).forEach(e => e.remove());
+    };
+  },
+
+  kiskot(el) {
+    const K = canv(el), info = infoBox(el);
+    return (now, d) => {
+      const { c, x } = K, w = c.width, h = c.height, cx = w / 2, vy = h * .5, by = h * 1.02;
+      if (!w) return;
+      const sc = m => 1 / (1 + m * .32), Y = m => vy + (by - vy) * sc(m), HW = m => w * .5 * sc(m);
+      let g = x.createLinearGradient(0, 0, 0, vy); g.addColorStop(0, '#0a1330'); g.addColorStop(1, '#3a3f6a');
+      x.fillStyle = g; x.fillRect(0, 0, w, vy);
+      g = x.createLinearGradient(0, vy, 0, h); g.addColorStop(0, '#5d6275'); g.addColorStop(1, '#dfe3ea');
+      x.fillStyle = g; x.fillRect(0, vy, w, h - vy);
+      x.textBaseline = 'middle'; x.textAlign = 'left';
+      for (let m = 1; m <= 20; m++) {
+        const y = Y(m), hw = HW(m) * 1.3, th = Math.max(1, w * .02 * sc(m));
+        x.fillStyle = '#4a3a30'; x.fillRect(cx - hw, y - th / 2, hw * 2, th);
+        if ((m <= 6 || m % 5 === 0) && Math.abs(m - WALK) > .4) {
+          const lbl = m + ' min'; x.fillStyle = '#ffffffcc'; x.font = `700 ${w * .04 * Math.max(.55, Math.min(1, sc(m) * 1.5))}px Inter Tight`;
+          x.fillText(lbl, Math.min(cx + hw + w * .02, w - x.measureText(lbl).width - w * .03), y - (cx + hw + w * .02 > w * .85 ? w * .035 : 0));
+        }
+      }
+      { const y = Y(WALK), hw = Math.min(HW(WALK) * 1.4, w * .48); x.fillStyle = C.run; x.fillRect(cx - hw, y - w * .006, hw * 2, w * .012);
+        x.font = `800 ${w * .042}px Inter Tight`; x.textAlign = 'left'; x.fillText('kävelyraja ' + fmtWalk(WALK) + ' min', w * .04, y - w * .035); }
+      x.strokeStyle = '#c9ced8'; x.lineWidth = w * .012;
+      for (const sgn of [-1, 1]) { x.beginPath(); x.moveTo(cx + sgn * HW(40) * .9, Y(40)); x.lineTo(cx + sgn * HW(0) * .9, Y(0)); x.stroke(); }
+      x.textAlign = 'center';
+      trams(now, 3).filter(t => t.dep < 1800).reverse().forEach(t => {
+        const m = t.dep / 60, s = sc(m), tw = w * .74 * s, th = tw * .95, y = Y(m), tx = cx - tw / 2, ty = y - th;
+        x.globalAlpha = ok(t) ? 1 : .4;
+        x.fillStyle = C.tram; x.beginPath(); x.roundRect(tx, ty, tw, th, tw * .14); x.fill();
+        x.fillStyle = '#10232a'; x.beginPath(); x.roundRect(tx + tw * .1, ty + th * .12, tw * .8, th * .38, tw * .06); x.fill();
+        x.fillStyle = '#fff6c0'; for (const f of [.2, .8]) { x.beginPath(); x.arc(tx + tw * f, ty + th * .75, tw * .06, 0, 7); x.fill(); }
+        x.fillStyle = '#fff'; x.font = `900 ${tw * .18}px Inter Tight`; x.fillText('15', cx, ty + th * .31);
+        x.globalAlpha = 1;
+      });
+      x.textBaseline = 'alphabetic';
+      info(now, d);
+    };
+  },
+
+  katu(el) {
+    const N = canv(el), info = infoBox(el), PW = 60, PH = 127, pc = document.createElement('canvas'); pc.width = PW; pc.height = PH;
+    const px = pc.getContext('2d');
+    return (now, d) => {
+      const { c, x } = N, w = c.width, h = c.height; if (!w) return;
+      const dt = new Date(now), hr = dt.getHours() + dt.getMinutes() / 60, night = hr < 8.5 || hr > 15.5, nx = trams(now)[0];
+      const P = (col, X, Y, W = 1, H = 1) => { px.fillStyle = col; px.fillRect(X, Y, W, H); };
+      P(night ? '#0b1030' : '#8fc3ee', 0, 0, PW, PH);
+      if (night) for (let i = 0; i < 25; i++) P((now / 400 + i) % 7 < 1 ? '#ffffff55' : '#ffffffcc', (i * 37) % PW, 40 + (i * 23) % 30);
+      P('#3b3f4a', 0, 58, 22, 54); for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++) P(night ? '#ffd76a' : '#a9c7de', 3 + k * 6, 62 + r * 7, 4, 4);
+      P('#1d1f25', 14, 100, 6, 12); P('#ffd76a', 18, 106, 1, 1);
+      P('#e9eef5', 0, 112, PW, 15); P('#6b7280', 0, 114, PW, 1); P('#6b7280', 0, 118, PW, 1);
+      P('#cfd5de', 52, 84, 1, 28); P(C.tram, 48, 78, 9, 7); P('#fff', 50, 81, 5, 1);
+      const front = 58 - nx.dep / 60 * 6, x0 = Math.round(front - 34);
+      if (front > -2) { P(C.tram, x0, 98, 34, 15); for (let k = 0; k < 5; k++) P('#10232a', x0 + 2 + k * 6, 101, 4, 5); P('#fff6c0', x0 + 33, 108, 1, 2); P('#111', x0 + 5, 113, 4, 2); P('#111', x0 + 24, 113, 4, 2); }
+      const walking = d.li <= 0, run = d.li < 0, f = Math.floor(now / (run ? 120 : 260)) % 2;
+      const hx = walking ? Math.min(46, 18 + (-d.li) / (WALK * 60) * 28 * (run ? 1.6 : 1)) : 17;
+      P('#ffd2b0', Math.round(hx), 101, 2, 2); P(run ? C.run : '#2a6df4', Math.round(hx), 103, 2, 5);
+      P('#222', Math.round(hx) - (walking ? f : 0), 108, 1, 3); P('#222', Math.round(hx) + 1 + (walking ? f : 0), 108, 1, 3);
+      for (let i = 0; i < 40; i++) P('#fff', Math.floor(((i * 41 + Math.sin(now / 900 + i) * 3) % PW + PW) % PW), Math.floor((i * 53 + now / (60 + i % 5 * 15)) % PH));
+      x.imageSmoothingEnabled = false; x.drawImage(pc, 0, 0, w, h);
+      const k = w / PW, sy = h / PH;
+      x.textAlign = 'center'; x.font = `800 ${w * .04}px Inter Tight`;
+      const tag = (txt, X, Y, bg, fg) => { const tw = x.measureText(txt).width + w * .04; x.fillStyle = bg; x.beginPath(); x.roundRect(X - tw / 2, Y - w * .045, tw, w * .06, w * .015); x.fill(); x.fillStyle = fg; x.fillText(txt, X, Y); };
+      tag('Maari', 52.5 * k, 75 * sy, '#fff', '#111');
+      if (front > 4) tag('15 · ' + fmt(nx.dep), Math.max(w * .14, (x0 + 17) * k), 95 * sy, C.tram, '#111');
+      info(now, d);
+    };
+  },
+
+  aikajana(el) {
+    const SPAN = 30;
+    el.innerHTML = `<div class="tl"><div class="k"></div><div class="big"></div><div class="clk"></div><div class="trm"></div>
+      <div class="axis"><div class="no" style="height:${WALK / SPAN * 100}%">et ehdi kävellen</div>${[0, 10, 20, 30].map(m => `<div class="tk" style="top:${m / SPAN * 100}%">${m ? '+' + m + ' min' : 'nyt'}</div>`).join('')}<div class="dps"></div></div></div>`;
+    const r = el.firstChild;
+    return (now, d) => {
+      const [cls, word] = state(d), clk = r.querySelector('.clk');
+      r.querySelector('.k').textContent = d.li > 0 ? 'Lähde ovelta' : 'Lähtöhetki meni jo';
+      r.querySelector('.big').textContent = d.li > 0 ? fmt(d.li) : word;
+      r.querySelector('.big').style.color = cls === 'run' ? '#d81b45' : '#15171a';
+      clk.className = 'clk ' + cls;
+      clk.textContent = d.li > 0 ? `viimeistään klo ${hm(d.leave)} · ${word.toLowerCase()}` : `ratikkaan ${fmt(d.dep)}`;
+      r.querySelector('.trm').innerHTML = `Ratikka <b>15</b> → Keilaniemi lähtee klo ${hm(d.t)}, ${fmt(d.dep)} päästä`;
+      r.querySelector('.dps').innerHTML = trams(now, 8).filter(x => x.dep / 60 <= SPAN).map(x =>
+        `<div class="dp ${x.t === d.t ? 'ok' : ok(x) ? '' : 'miss'}" style="top:${x.dep / 60 / SPAN * 100}%"><i></i><b>${hm(x.t)}</b><em>${ok(x) ? 'lähde ovelta ' + hm(x.leave) : 'et ehdi'}</em></div>`).join('');
+    };
+  },
+
+  kortti(el) {
+    const SPAN = Math.max(10, Math.ceil(WALK * 2.5));
+    el.innerHTML = `<div class="card"><div class="k"></div><div class="big"></div><div class="clk"></div>
+      <div class="strip"><div class="wz" style="width:${WALK / SPAN * 100}%"><span>et ehdi kävellen</span></div><div class="stop"><span>Maari</span></div><div class="tvs"></div></div>
+      <div class="scl"><span>${SPAN} min</span><span>${Math.round(SPAN / 2)} min</span><span>pysäkillä</span></div>
+      <div class="trm"></div><ul></ul></div>`;
+    const r = el.firstChild;
+    return (now, d) => {
+      const [cls, word] = state(d);
+      r.querySelector('.k').textContent = d.li > 0 ? 'Lähde ovelta' : 'Lähtöhetki meni jo';
+      r.querySelector('.big').textContent = d.li > 0 ? fmt(d.li) : word;
+      r.querySelector('.big').style.color = cls === 'run' ? C.run : cls === 'go' ? C.go : C.tram;
+      r.querySelector('.clk').textContent = d.li > 0 ? `viimeistään klo ${hm(d.leave)}` : `kävely ${fmtWalk(WALK)} min, ratikkaan ${fmt(d.dep)}`;
+      r.querySelector('.tvs').innerHTML = trams(now, 4).filter(x => x.dep / 60 <= SPAN).map(x =>
+        `<div class="tv ${ok(x) ? '' : 'miss'}" style="left:${100 - x.dep / 60 / SPAN * 100}%">15 · ${fmt(x.dep)}</div>`).join('');
+      r.querySelector('.trm').innerHTML = `Ratikka <b>15</b> → Keilaniemi lähtee klo ${hm(d.t)}, ${fmt(d.dep)} päästä`;
+      r.querySelector('ul').innerHTML = trams(now, 8).filter(x => ok(x) && x.t !== d.t).slice(0, 3).map(x =>
+        `<li><span>Seuraava: lähtee ${hm(x.t)}</span><span>lähde ovelta <b>${hm(x.leave)}</b></span></li>`).join('');
+    };
+  },
+};
+
+let update = null;
+function showView() {
+  VIEWS.forEach(v => $('v-' + v.id).classList.toggle('on', v.id === view));
+  update = BUILD[view]($('v-' + view));
+  $('views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
 }
 
-$('keyform').addEventListener('submit', e => {
-  e.preventDefault();
-  key = $('key').value.trim();
-  try { localStorage.setItem('dtkey', key); } catch {}
-  stopIds = null;
-  load();
+/* ---------- Valikko ---------- */
+$('views').innerHTML = VIEWS.map(v => `<button type="button" data-v="${v.id}">${v.name}<small>${v.desc}</small></button>`).join('');
+$('views').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  view = b.dataset.v; store.set('view', view); showView();
 });
-$('reset').addEventListener('click', () => { $('keybox').hidden = false; $('key').focus(); });
-
-// Koko näyttö: asennettuna (PWA) palkit ovat jo piilossa; selaimessa nappi.
-if (matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) document.body.classList.add('standalone');
+let hideT = 0;
+const showBtn = () => { $('menubtn').classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => $('menubtn').classList.remove('show'), 4000); };
+$('stage').addEventListener('pointerdown', showBtn);
+function openSheet(cfg) {
+  $('sheet').classList.add('on');
+  $('walk').value = fmtWalk(WALK); $('key').value = '';
+  if (cfg || !key) $('cfg').open = true;
+  renderStatus();
+}
+const closeSheet = () => $('sheet').classList.remove('on');
+$('menubtn').addEventListener('click', () => openSheet(false));
+$('close').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+$('save').addEventListener('click', () => {
+  const w = parseFloat($('walk').value.replace(',', '.').trim());
+  if (!(w >= 0 && w <= 30)) { $('walkHint').textContent = 'Anna minuutit väliltä 0–30, esim. 3,5.'; $('walkHint').classList.add('err'); return; }
+  $('walkHint').classList.remove('err'); $('walkHint').textContent = 'Desimaalit käyvät, esim. 2,7. "Lähde ovelta" lasketaan tällä.';
+  WALK = w; store.set('walkMin', String(w));
+  const k = $('key').value.trim();
+  if (k) { key = k; store.set('dtkey', k); stopIds = null; }
+  showView(); load().then(renderStatus); closeSheet();
+});
 $('fs').addEventListener('click', () => document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}));
+function renderStatus() {
+  const rt = DEPS.find(d => d.t > Date.now())?.rt;
+  $('status').textContent = (lastErr ? 'Virhe: ' + lastErr + '. ' : '') +
+    (lastOk ? `Päivitetty klo ${new Date(lastOk).toLocaleTimeString('fi-FI')}, ${rt ? 'reaaliaikainen' : 'aikataulun mukainen'} lähtöaika.` : 'Ei vielä dataa.') +
+    ` Kävely ${fmtWalk(WALK)} min.`;
+}
 
-// Pidä näyttö päällä (seinäpuhelin).
+/* ---------- Silmukka ---------- */
+let lastDom = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop() {
+  const now = Date.now(), d = first(now), canvasView = view === 'kiskot' || view === 'katu';
+  if (!d) {
+    $('empty').classList.add('on');
+    $('emptyT').textContent = lastOk ? 'Ei ratikoita lähiaikoina' : 'Ladataan lähtöjä…';
+    $('emptyP').textContent = lastErr ? 'Virhe: ' + lastErr : lastOk ? 'Ratikka 15 → Keilaniemi, Maari' : '';
+  } else {
+    $('empty').classList.remove('on');
+    if (canvasView || now - lastDom > 200) { lastDom = now; update?.(now, d); }
+  }
+  if (reduce || !canvasView) setTimeout(loop, reduce ? 1000 : 200); else requestAnimationFrame(loop);
+}
+
+/* Näyttö päällä */
 const wake = () => navigator.wakeLock?.request('screen').catch(() => {});
-wake();
-document.addEventListener('click', wake);
-
-load();
-setInterval(load, 30000);
-setInterval(render, 5000);
+document.addEventListener('pointerdown', wake);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); wake(); } });
 
+showView();
+wake();
+load();
+setInterval(load, 30000);
+loop();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
